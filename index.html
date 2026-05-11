@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Analog Awakening</title>
+<style>
+:root{
+  --purple:#7c3aed;--pl:#a78bfa;--teal:#0d9488;--tl:#5eead4;
+  --orange:#ea580c;--ol:#fb923c;--pink:#db2777;--yellow:#d97706;
+  --bg:#0f0a1e;--card:#1a1035;--text:#f1f0ff;--muted:#a89fc0;
+  --nav-bg:rgba(15,10,30,0.95);--footer-border:rgba(255,255,255,0.07);
+}
+body.light{
+  --bg:#f4f0ff;--card:#ffffff;--text:#1a1035;--muted:#5a527a;
+  --nav-bg:rgba(244,240,255,0.97);--footer-border:rgba(0,0,0,0.1);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',sans-serif;font-size:15px;transition:background 0.3s,color 0.3s;}
+nav{position:fixed;top:0;width:100%;z-index:999;background:var(--nav-bg);backdrop-filter:blur(12px);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;border-bottom:1px solid rgba(124,58,237,0.3);}
+.logo{font-size:1.05rem;font-weight:800;background:linear-gradient(90deg,var(--pl),var(--tl));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.nav-links{display:flex;gap:3px;flex-wrap:wrap;align-items:center;}
+.nav-links button{background:none;border:none;color:var(--muted);cursor:pointer;padding:6px 11px;border-radius:20px;font-size:0.78rem;transition:all 0.2s;}
+.nav-links button.active,.nav-links button:hover{background:rgba(124,58,237,0.3);color:var(--pl);}
+.mode-btn{background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.3);color:var(--pl);cursor:pointer;padding:6px 12px;border-radius:20px;font-size:0.78rem;margin-left:6px;transition:all 0.2s;}
+.mode-btn:hover{background:rgba(124,58,237,0.3);}
+.page{display:none;padding-top:68px;min-height:100vh;}
+.page.active{display:block;}
+.home-wrap{min-height:calc(100vh - 68px);display:flex;align-items:center;justify-content:center;text-align:center;padding:60px 24px;background:radial-gradient(ellipse at 30% 40%,rgba(124,58,237,0.2) 0%,transparent 55%),radial-gradient(ellipse at 80% 70%,rgba(13,148,136,0.15) 0%,transparent 55%);}
+.hero{max-width:680px;}
+.badge{display:inline-block;background:linear-gradient(135deg,var(--orange),var(--pink));padding:6px 18px;border-radius:30px;font-size:0.75rem;font-weight:700;margin-bottom:18px;letter-spacing:1px;color:#fff;}
+.hero h1{font-size:clamp(2rem,5.5vw,3.6rem);font-weight:900;line-height:1.1;margin-bottom:16px;}
+.hero h1 span{background:linear-gradient(90deg,var(--pl),var(--tl));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.hero p{font-size:1rem;color:var(--muted);max-width:500px;margin:0 auto 28px;line-height:1.7;}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;}
+.btn1{background:linear-gradient(135deg,var(--purple),var(--teal));border:none;color:#fff;padding:13px 26px;border-radius:30px;font-size:0.95rem;font-weight:700;cursor:pointer;transition:transform 0.2s;}
+.btn1:hover{transform:translateY(-2px);}
+.btn2{background:transparent;border:2px solid var(--pl);color:var(--pl);padding:11px 24px;border-radius:30px;font-size:0.95rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.btn2:hover{background:rgba(167,139,250,0.15);}
+.stats{display:flex;gap:28px;justify-content:center;margin-top:44px;flex-wrap:wrap;}
+.stat .num{font-size:1.9rem;font-weight:900;color:var(--tl);}
+.stat .lbl{font-size:0.75rem;color:var(--muted);}
+.sec{max-width:1100px;margin:0 auto;padding:56px 20px;}
+.sec-title{font-size:clamp(1.5rem,3.5vw,2.2rem);font-weight:900;margin-bottom:8px;}
+.sec-sub{color:var(--muted);font-size:0.95rem;margin-bottom:36px;max-width:580px;line-height:1.6;}
+.ap{color:var(--pl);}.at{color:var(--tl);}.ao{color:var(--ol);}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px;}
+.grid3{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;}
+.wcard{background:var(--card);border-radius:14px;padding:24px;border:1px solid rgba(124,58,237,0.2);transition:transform 0.2s;box-shadow:0 2px 12px rgba(0,0,0,0.08);}
+.wcard:hover{transform:translateY(-3px);}
+.wcard .ico{font-size:2rem;margin-bottom:12px;}
+.wcard h3{font-size:1rem;font-weight:700;margin-bottom:7px;color:var(--pl);}
+.wcard p{color:var(--muted);font-size:0.87rem;line-height:1.65;}
+.beck{background:linear-gradient(135deg,#1e0a35,#0d1f1e);border-color:rgba(167,139,250,0.35);}
+.beck h3{color:var(--tl);}
+.beck p{color:#c8c0e0;}
+.beck-tag{display:inline-block;background:rgba(167,139,250,0.2);color:var(--pl);font-size:0.69rem;font-weight:700;padding:3px 9px;border-radius:20px;margin-bottom:9px;}
+body.light .beck{background:linear-gradient(135deg,#e8d8ff,#d0f0ee);}
+body.light .beck p{color:#3a2a5a;}
+.haidt{background:linear-gradient(135deg,#1a2a0a,#0d1f1e);border-color:rgba(94,234,212,0.3);}
+.haidt h3{color:var(--ol);}
+.haidt p{color:#c8e0d0;}
+.haidt-tag{display:inline-block;background:rgba(94,234,212,0.15);color:var(--tl);font-size:0.69rem;font-weight:700;padding:3px 9px;border-radius:20px;margin-bottom:9px;}
+body.light .haidt{background:linear-gradient(135deg,#e0f4d0,#d0f0ee);}
+body.light .haidt p{color:#2a3a1a;}
+.acard{border-radius:16px;padding:22px;border:1px solid rgba(255,255,255,0.07);transition:transform 0.2s;}
+.acard:hover{transform:translateY(-4px);}
+body.light .acard{border-color:rgba(0,0,0,0.08);box-shadow:0 2px 12px rgba(0,0,0,0.07);}
+.acard.p{background:linear-gradient(135deg,#2d1b69,#1a1035);}
+.acard.t{background:linear-gradient(135deg,#0d3330,#0f0a1e);}
+.acard.o{background:linear-gradient(135deg,#3d1a0a,#0f0a1e);}
+.acard.k{background:linear-gradient(135deg,#3d0a22,#0f0a1e);}
+.acard.y{background:linear-gradient(135deg,#2d1f00,#0f0a1e);}
+body.light .acard.p{background:linear-gradient(135deg,#ede0ff,#f4f0ff);}
+body.light .acard.t{background:linear-gradient(135deg,#d0f4f0,#f4f0ff);}
+body.light .acard.o{background:linear-gradient(135deg,#ffe8d0,#f4f0ff);}
+body.light .acard.k{background:linear-gradient(135deg,#ffd8e8,#f4f0ff);}
+body.light .acard.y{background:linear-gradient(135deg,#fff3c0,#f4f0ff);}
+.acard .emo{font-size:2rem;margin-bottom:8px;}
+.acard h3{font-size:1rem;font-weight:800;margin-bottom:6px;}
+body.light .acard h3{color:#1a1035;}
+.tag{display:inline-block;font-size:0.68rem;font-weight:700;padding:3px 9px;border-radius:20px;margin-bottom:9px;}
+.ts{background:rgba(124,58,237,0.3);color:var(--pl);}
+.tg{background:rgba(13,148,136,0.3);color:var(--tl);}
+.tb{background:rgba(234,88,12,0.3);color:var(--ol);}
+.acard p{color:var(--muted);font-size:0.83rem;line-height:1.6;margin-bottom:11px;}
+body.light .acard p{color:#5a527a;}
+.bx{background:rgba(255,255,255,0.06);border-radius:9px;padding:10px;font-size:0.78rem;color:var(--tl);line-height:1.5;}
+body.light .bx{background:rgba(13,148,136,0.08);color:#0d6b62;}
+.bx strong{display:block;margin-bottom:3px;color:#fff;font-size:0.72rem;letter-spacing:0.5px;}
+body.light .bx strong{color:#1a1035;}
+.cat-label{font-size:0.72rem;font-weight:800;letter-spacing:1.5px;color:var(--tl);margin:32px 0 14px;text-transform:uppercase;}
+.fbar{display:flex;gap:8px;margin-bottom:28px;flex-wrap:wrap;}
+.fbtn{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);color:var(--muted);padding:7px 15px;border-radius:20px;cursor:pointer;font-size:0.8rem;transition:all 0.2s;}
+body.light .fbtn{background:rgba(0,0,0,0.05);border-color:rgba(0,0,0,0.15);}
+.fbtn.active,.fbtn:hover{background:rgba(124,58,237,0.3);border-color:var(--pl);color:var(--pl);}
+.trend-hero{text-align:center;padding:56px 20px 36px;max-width:700px;margin:0 auto;}
+.trend-hero h2{font-size:clamp(1.6rem,3.5vw,2.6rem);font-weight:900;margin-bottom:14px;}
+.trend-hero p{color:var(--muted);font-size:0.95rem;line-height:1.7;}
+.tstats{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;max-width:860px;margin:0 auto 44px;padding:0 20px;}
+.tsc{background:var(--card);border-radius:13px;padding:22px;text-align:center;border:1px solid rgba(13,148,136,0.25);}
+.tsc .big{font-size:2rem;color:var(--tl);}
+.tsc p{color:var(--muted);font-size:0.82rem;margin-top:5px;}
+.qblock{max-width:680px;margin:0 auto;padding:0 20px 40px;border-left:4px solid var(--purple);padding-left:26px;}
+.qblock blockquote{font-size:1.05rem;font-style:italic;line-height:1.7;margin-bottom:8px;}
+.qblock cite{color:var(--muted);font-size:0.82rem;}
+.refs{max-width:860px;margin:0 auto;padding:0 20px 56px;}
+.refs h3{font-size:1.1rem;font-weight:800;color:var(--pl);margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid rgba(124,58,237,0.3);}
+.rlist{display:flex;flex-direction:column;gap:10px;}
+.ritem{background:var(--card);border-radius:11px;padding:14px 18px;border:1px solid rgba(255,255,255,0.07);font-size:0.83rem;line-height:1.6;color:var(--muted);}
+body.light .ritem{border-color:rgba(0,0,0,0.08);}
+.ritem a{color:var(--tl);text-decoration:none;word-break:break-all;}
+.ritem a:hover{text-decoration:underline;}
+.rtag{display:inline-block;font-size:0.68rem;font-weight:700;padding:2px 8px;border-radius:10px;margin-bottom:5px;}
+.ra{background:rgba(13,148,136,0.25);color:var(--tl);}
+.rv{background:rgba(234,88,12,0.25);color:var(--ol);}
+.quiz-wrap{max-width:720px;margin:0 auto;padding:40px 20px 60px;}
+.quiz-intro{text-align:center;margin-bottom:36px;}
+.quiz-intro h2{font-size:clamp(1.5rem,3vw,2.1rem);font-weight:900;margin-bottom:10px;}
+.quiz-intro p{color:var(--muted);font-size:0.95rem;line-height:1.7;}
+.q-step{display:none;}
+.q-step.active{display:block;}
+.q-card{background:var(--card);border-radius:16px;padding:28px;border:1px solid rgba(124,58,237,0.2);margin-bottom:20px;}
+.q-card h3{font-size:1.05rem;font-weight:700;margin-bottom:18px;color:var(--pl);}
+.q-progress{display:flex;gap:6px;margin-bottom:28px;}
+.q-dot{height:6px;flex:1;border-radius:4px;background:rgba(124,58,237,0.2);transition:background 0.3s;}
+.q-dot.done{background:var(--purple);}
+.q-options{display:flex;flex-direction:column;gap:10px;}
+.q-opt{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);color:var(--text);padding:13px 18px;border-radius:12px;cursor:pointer;font-size:0.9rem;text-align:left;transition:all 0.2s;}
+body.light .q-opt{background:rgba(0,0,0,0.04);border-color:rgba(0,0,0,0.12);color:var(--text);}
+.q-opt:hover{border-color:var(--pl);background:rgba(124,58,237,0.12);}
+.q-opt.selected{border-color:var(--pl);background:rgba(124,58,237,0.25);color:var(--pl);font-weight:600;}
+.q-nav{display:flex;gap:12px;margin-top:20px;justify-content:space-between;}
+.q-btn{background:linear-gradient(135deg,var(--purple),var(--teal));border:none;color:#fff;padding:12px 26px;border-radius:30px;font-size:0.9rem;font-weight:700;cursor:pointer;transition:transform 0.2s;}
+.q-btn:hover{transform:translateY(-1px);}
+.q-btn.sec{background:transparent;border:2px solid var(--pl);color:var(--pl);}
+.q-btn:disabled{opacity:0.4;cursor:not-allowed;transform:none;}
+.results-wrap{display:none;text-align:center;}
+.results-wrap h2{font-size:1.6rem;font-weight:900;margin-bottom:8px;color:var(--tl);}
+.results-wrap p.sub{color:var(--muted);margin-bottom:28px;font-size:0.95rem;}
+.result-cards{display:flex;flex-direction:column;gap:14px;text-align:left;margin-bottom:28px;}
+.rc{background:var(--card);border-radius:14px;padding:20px;border:1px solid rgba(94,234,212,0.25);}
+.rc .rank{font-size:0.72rem;font-weight:700;color:var(--tl);letter-spacing:1px;margin-bottom:4px;}
+.rc h3{font-size:1.05rem;font-weight:800;margin-bottom:6px;}
+.rc p{color:var(--muted);font-size:0.85rem;line-height:1.6;}
+.restart-btn{background:transparent;border:2px solid var(--pl);color:var(--pl);padding:11px 26px;border-radius:30px;font-size:0.9rem;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.restart-btn:hover{background:rgba(167,139,250,0.15);}
+footer{text-align:center;padding:22px;color:var(--muted);font-size:0.78rem;border-top:1px solid var(--footer-border);}
+</style>
+</head>
+<body>
+<nav>
+  <div class="logo">⚡ Analog Awakening</div>
+  <div class="nav-links">
+    <button id="nb-home" onclick="go('home')" class="active">Home</button>
+    <button id="nb-why" onclick="go('why')">Why Analog?</button>
+    <button id="nb-solo" onclick="go('solo')">Solo Activities</button>
+    <button id="nb-group" onclick="go('group')">Group &amp; Clubs</button>
+    <button id="nb-trend" onclick="go('trend')">2026 Trend</button>
+    <button id="nb-quiz" onclick="go('quiz')">Find Your Activity 🎯</button>
+    <button class="mode-btn" onclick="toggleMode()" id="modeBtn">☀️ Light</button>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div id="pg-home" class="page active">
+  <div class="home-wrap">
+    <div class="hero">
+      <div class="badge">🔥 2026'S BIGGEST CULTURAL TREND</div>
+      <h1>Put Down the Phone.<br><span>Pick Up Your Life.</span></h1>
+      <p>Your brain craves real textures, real people, and real silence. Discover a world that no algorithm can replicate.</p>
+      <div class="btns">
+        <button class="btn1" onclick="go('why')">Why it matters 🧠</button>
+        <button class="btn2" onclick="go('solo')">Find an activity ✨</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="num">73%</div><div class="lbl">of Gen Z report screen fatigue</div></div>
+        <div class="stat"><div class="num">2×</div><div class="lbl">better memory from handwriting</div></div>
+        <div class="stat"><div class="num">40%</div><div class="lbl">stress drop after creative tasks</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WHY ANALOG -->
+<div id="pg-why" class="page">
+  <div class="sec">
+    <div class="sec-title">Why <span class="ap">Your Brain</span> Needs This</div>
+    <p class="sec-sub">Screens hijack dopamine. Analog activities rebuild it naturally. Here is what science and research say about unplugging.</p>
+    <div class="grid2">
+      <div class="wcard"><div class="ico">🧠</div><h3>Deep Focus and Flow States</h3><p>Analog tasks train your brain to sustain attention for long periods. Every time you knit a row or read a chapter, you strengthen the prefrontal cortex — the part responsible for focus, planning, and decision-making.</p></div>
+      <div class="wcard"><div class="ico">😌</div><h3>Stress and Anxiety Relief</h3><p>Repetitive hand movements like embroidery, colouring, or playing scales on an instrument activate the parasympathetic nervous system. That is your body's natural calm mode. No app needed.</p></div>
+      <div class="wcard beck"><div class="ico">🎨</div><span class="beck-tag">✦ DR. MARTHA BECK — BEYOND ANXIETY</span><h3>The Creativity Spiral vs the Anxiety Spiral</h3><p>Dr. Martha Beck explains that anxiety lives in the brain's left hemisphere — the logic-obsessed side that spins terrifying stories about the future. The solution is to jump to the right hemisphere through physical creativity. Beck found that painting, drawing, or any hands-on making activates what she calls the <strong>Green Light state</strong> where the nervous system heals and relaxes. The key is dedicated play: not trying to make something good, just enjoying the movement of brush, needle, or pen. She calls these sensory micro-moments <strong>glimmers</strong> and says they are powerful enough to break an anxiety loop entirely.</p></div>
+      <div class="wcard haidt"><div class="ico">🛝</div><span class="haidt-tag">✦ JONATHAN HAIDT — THE ANXIOUS GENERATION</span><h3>The Loss of Play-Based Childhood</h3><p>Social psychologist Jonathan Haidt argues that the shift from a <strong>play-based childhood</strong> to a <strong>phone-based childhood</strong> is a primary driver of today's youth mental health crisis. He views outdoor play — especially unsupervised, risky, physical play — not as a leisure activity but as a <strong>biological necessity</strong> for healthy development. Children and teenagers who play freely outside develop resilience, problem-solving skills, social competence, and emotional regulation that no screen-based activity can replicate. Haidt calls for urgently restoring free play, physical activity, and real-world social interaction to young people's lives.</p></div>
+      <div class="wcard"><div class="ico">🎨</div><h3>Creativity That Is Actually Yours</h3><p>Algorithms show you what is popular. Analog creation shows you what is you. Making things with your hands activates divergent thinking — the kind of creativity that solves real problems.</p></div>
+      <div class="wcard"><div class="ico">💪</div><h3>Real Confidence and Self-Worth</h3><p>Finishing something physical — a painting, a chess game, a knitted scarf — creates a sense of mastery that a like never can. Your brain releases dopamine from achievement, not from scrolling.</p></div>
+      <div class="wcard"><div class="ico">🤝</div><h3>Deeper Social Bonds</h3><p>Face-to-face interaction develops empathy, reading body language, and conflict resolution — skills screens actively erode. Clubs and group activities literally rewire how you connect with others.</p></div>
+      <div class="wcard"><div class="ico">😴</div><h3>Better Sleep</h3><p>Blue light from screens suppresses melatonin for up to 3 hours. Replacing evening screen time with journalling, reading, or drawing resets your natural sleep cycle and better sleep means better everything.</p></div>
+      <div class="wcard"><div class="ico">🌿</div><h3>Presence and Mindfulness</h3><p>Analog activities pull you into the present moment. Whether you are listening to the sound of pencil on paper or the crunch of leaves on a walk, real sensory experience is the original mindfulness practice.</p></div>
+      <div class="wcard"><div class="ico">✍️</div><h3>Memory and Learning</h3><p>Writing by hand encodes information up to twice as effectively as typing. Reading physical books improves comprehension and retention. Your brain learns better when your body is involved.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- SOLO ACTIVITIES -->
+<div id="pg-solo" class="page">
+  <div class="sec">
+    <div class="sec-title">Solo <span class="at">Activities</span></div>
+    <p class="sec-sub">Things you can start today, alone, at your own pace. No followers required.</p>
+    <div class="fbar">
+      <button class="fbtn active" onclick="filt(this,'all','sgrid')">All</button>
+      <button class="fbtn" onclick="filt(this,'creative','sgrid')">Creative</button>
+      <button class="fbtn" onclick="filt(this,'nature','sgrid')">Nature</button>
+      <button class="fbtn" onclick="filt(this,'mindfulness','sgrid')">Mindfulness and Meditation</button>
+      <button class="fbtn" onclick="filt(this,'music','sgrid')">Music</button>
+      <button class="fbtn" onclick="filt(this,'media','sgrid')">Physical Media</button>
+      <button class="fbtn" onclick="filt(this,'movement','sgrid')">Movement</button>
+      <button class="fbtn" onclick="filt(this,'writing','sgrid')">Writing</button>
+    </div>
+    <div class="grid3" id="sgrid">
+
+      <!-- CREATIVE -->
+      <div class="acard p" data-cat="creative"><div class="emo">🎨</div><h3>Painting and Drawing</h3><span class="tag ts">SOLO</span><p>Grab any medium: watercolour, acrylic, pencil, ink. No talent needed. The process matters far more than the result. Dr. Martha Beck calls this dedicated play and says it is one of the most powerful ways to shift out of anxiety.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Activates both hemispheres. Reduces cortisol. Triggers the Green Light healing state (Dr. Beck). Improves hand-eye coordination and visual thinking.</div></div>
+
+      <div class="acard t" data-cat="creative"><div class="emo">🏺</div><h3>Pottery and Wheel-Throwing</h3><span class="tag ts">SOLO</span><p>Shape clay on a spinning wheel or by hand. Few things are more grounding than wet clay between your fingers. Many community centres and schools offer beginner pottery sessions.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Deeply tactile and sensory. Engages spatial reasoning, patience, and fine motor skills. The focus required completely displaces anxious thinking.</div></div>
+
+      <div class="acard o" data-cat="creative"><div class="emo">🏺</div><h3>Sculpting and Modelling</h3><span class="tag ts">SOLO</span><p>Work with plasticine, air-dry clay, or pottery clay. Shape something three-dimensional with your hands. No screen can give you this level of physical, tactile engagement.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Engages spatial reasoning and fine motor skills. Working in 3D activates parts of the brain that flat-screen use never reaches.</div></div>
+
+      <div class="acard k" data-cat="creative"><div class="emo">🖨️</div><h3>Linocut and Block Printing</h3><span class="tag ts">SOLO</span><p>Carve a design into a rubber or lino block, ink it up, and press it onto paper or fabric. Every print is unique and the carving process is deeply satisfying and meditative.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Combines planning, fine motor precision, and creative thinking. The physical resistance of carving demands full attention and produces a powerful sense of achievement.</div></div>
+
+      <div class="acard y" data-cat="creative"><div class="emo">🕯️</div><h3>Candle and Soap Making</h3><span class="tag ts">SOLO</span><p>Melt wax, add scents and colour, pour into moulds. Make something beautiful and useful from scratch. Handmade candles and soaps also make genuinely thoughtful gifts.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Engages planning and sensory creativity. Working with scent activates memory and emotional processing centres. The tangible, usable result builds real-world confidence.</div></div>
+
+      <div class="acard p" data-cat="creative"><div class="emo">🧵</div><h3>Macramé and Weaving</h3><span class="tag ts">SOLO</span><p>Knotting rope into wall hangings, plant holders, or bracelets — macramé is one of the most satisfying tactile crafts. Weaving on a small loom is similarly meditative and endlessly varied.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Repetitive knotting activates the relaxation response. Develops pattern recognition and spatial thinking. Produces visible, beautiful results that build creative confidence.</div></div>
+
+      <div class="acard t" data-cat="creative"><div class="emo">📰</div><h3>Zine Making</h3><span class="tag ts">SOLO</span><p>A zine is a handmade mini-magazine — fold a sheet of paper, fill it with drawings, writing, collage, poetry, rants, or anything. No printing press required. Just scissors, a pen, and something to say.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Combines creative writing, visual design, and self-expression in one activity. Builds a sense of voice and identity. Zines have been a tool of youth self-expression for decades.</div></div>
+
+      <div class="acard o" data-cat="creative"><div class="emo">🖍️</div><h3>Adult Colouring</h3><span class="tag ts">SOLO</span><p>Intricate patterns, mandalas, botanical prints. Sounds simple but it is actually meditative and deeply satisfying. A perfect first step into analog creativity.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Calms the amygdala (your brain's alarm system). Induces a state similar to meditation. Zero pressure creativity.</div></div>
+
+      <div class="acard k" data-cat="creative"><div class="emo">🧶</div><h3>Knitting and Crochet</h3><span class="tag ts">SOLO</span><p>Rhythmic, portable, and surprisingly addictive. You can knit on the bus, in a park, or in your bedroom and end up with something real and wearable.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Repetitive motion lowers heart rate and anxiety. Builds patience and fine motor skills. Linked to reduced depression.</div></div>
+
+      <div class="acard p" data-cat="creative"><div class="emo">🪡</div><h3>Embroidery</h3><span class="tag ts">SOLO</span><p>Turn fabric into art, stitch by stitch. From simple flowers to complex scenes, embroidery is having a massive comeback with Gen Z worldwide.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Sharpens concentration and fine motor control. Creates a powerful sense of accomplishment. Meditative and screen-free.</div></div>
+
+      <div class="acard y" data-cat="creative"><div class="emo">🎭</div><h3>Comic and Graphic Novel Drawing</h3><span class="tag ts">SOLO</span><p>Tell stories through sequential art. Draw your own characters, worlds, and narratives panel by panel. No artistic perfection required — just imagination and a pen.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Combines visual thinking, narrative planning, and emotional expression. Develops storytelling ability and a unique personal visual language. A powerful outlet for processing life experiences.</div></div>
+
+      <div class="acard t" data-cat="creative"><div class="emo">✂️</div><h3>Scrapbooking and Collage</h3><span class="tag ts">SOLO</span><p>Cut up old magazines, print your photos, press flowers, collect tickets and stickers. Build a physical archive of your actual life — not an Instagram grid.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Processes memories and emotions through curation. Builds visual creativity. Creates a tangible, lasting personal narrative.</div></div>
+
+      <!-- NATURE -->
+      <div class="acard o" data-cat="nature"><div class="emo">🌲</div><h3>Forest Bathing and Tree Hugging</h3><span class="tag ts">SOLO</span><p>Inspired by the Japanese practice of Shinrin-yoku — immersing yourself in nature slowly and intentionally. Hug a tree. Seriously. Research backs it entirely.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Lowers blood pressure and cortisol. Trees emit phytoncides which boost immune function. Physical contact with nature reduces stress hormones measurably.</div></div>
+
+      <div class="acard k" data-cat="nature"><div class="emo">🥾</div><h3>Hiking and Trail Walking</h3><span class="tag ts">SOLO</span><p>Find a trail, pack a bag, and walk somewhere with an actual view. Hiking combines physical effort with natural beauty in a way that a treadmill simply cannot replicate.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Combines the mood benefits of exercise with the restorative effects of natural environments. Research shows hiking reduces activity in the brain's rumination circuits — the ones that fuel anxiety and depression.</div></div>
+
+      <div class="acard p" data-cat="nature"><div class="emo">🌸</div><h3>Picking and Drying Flowers</h3><span class="tag ts">SOLO</span><p>Collect wildflowers, press them between books, and dry them into art. Frame them, make bookmarks, or create botanical prints. Slow, beautiful, and entirely offline.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Encourages close observation of the natural world. The slow, patient process of drying and arranging builds mindfulness. Creating with natural materials is deeply calming.</div></div>
+
+      <div class="acard t" data-cat="nature"><div class="emo">🦅</div><h3>Bird Watching</h3><span class="tag ts">SOLO</span><p>All you need is a window, a park, or a forest. Learn to identify species, keep a log, and discover that the natural world is endlessly surprising once you start paying attention.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Trains focused observation and patience. Research shows that noticing birds in daily life is significantly linked to improved wellbeing and reduced anxiety.</div></div>
+
+      <div class="acard o" data-cat="nature"><div class="emo">🏊</div><h3>Wild Swimming</h3><span class="tag ts">SOLO</span><p>Swimming in a lake, river, or the sea — cold water, open sky, and the feeling of being genuinely alive. Wild swimming is one of the fastest-growing wellness trends in Scandinavia and beyond.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Cold water immersion triggers a powerful dopamine surge and reduces inflammation. Immersion in natural water lowers cortisol and creates a profound sense of presence and calm.</div></div>
+
+      <div class="acard y" data-cat="nature"><div class="emo">🌿</div><h3>Foraging</h3><span class="tag ts">SOLO</span><p>Learn to identify edible plants, berries, and mushrooms in your local area. Foraging connects you to the land, sharpens your observation skills, and produces something you can actually eat.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Trains close, careful observation and pattern recognition. Activates ancient human instincts around food and environment. Builds real-world knowledge and a deep sense of self-sufficiency.</div></div>
+
+      <div class="acard k" data-cat="nature"><div class="emo">🔭</div><h3>Stargazing</h3><span class="tag ts">SOLO</span><p>Go somewhere dark, lie on your back, and look up. Learn constellation names, track planets, or simply let the scale of the universe put your problems into perspective.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Induces awe, which research links to reduced self-focused anxiety and increased feelings of connection. Trains patience and careful observation. One of the few genuinely humbling experiences available for free.</div></div>
+
+      <!-- MINDFULNESS -->
+      <div class="acard p" data-cat="mindfulness"><div class="emo">📓</div><h3>Journalling</h3><span class="tag ts">SOLO</span><p>Write freely. No rules. Morning pages, gratitude lists, drawings, rants — it all counts. Your journal is the one space with zero judgment and zero algorithm.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Processes emotions and reduces anxiety. Builds self-awareness. Improves writing and critical thinking over time.</div></div>
+
+      <div class="acard t" data-cat="mindfulness"><div class="emo">🍵</div><h3>Japanese Tea Ceremony (Chado)</h3><span class="tag ts">SOLO</span><p>The art of making and drinking tea with full attention. Every movement is intentional. Even a simplified home version trains presence and gratitude profoundly.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Develops mindfulness through ritual. Trains sensory awareness. Slows down time perception and promotes calm clarity.</div></div>
+
+      <div class="acard o" data-cat="mindfulness"><div class="emo">✍️</div><h3>Calligraphy and Shodo</h3><span class="tag ts">SOLO</span><p>Western calligraphy or Japanese Shodo (brush writing) — both turn writing into a meditative art form focused on breath, posture, and flow.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Demands total focus. Improves handwriting and patience. In Japanese culture, considered a path to spiritual discipline and mental clarity.</div></div>
+
+      <div class="acard k" data-cat="mindfulness"><div class="emo">🧘</div><h3>Tai Chi and Qigong</h3><span class="tag ts">SOLO</span><p>Ancient Chinese movement practices that combine slow, deliberate physical movement with breath awareness. No equipment needed. Even 10 minutes a day produces measurable results.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Reduces cortisol and blood pressure. Improves balance and body awareness. Regular practice is linked to reduced anxiety, better sleep, and improved mood across all age groups.</div></div>
+
+      <div class="acard y" data-cat="mindfulness"><div class="emo">🫁</div><h3>Breathing Exercises</h3><span class="tag ts">SOLO</span><p>Box breathing, the 4-7-8 technique, or simply slow diaphragmatic breathing. Your breath is the one part of your nervous system you can consciously control — and it changes everything.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Directly activates the parasympathetic nervous system within minutes. Reduces heart rate and cortisol. Improves focus and emotional regulation. Free, portable, and always available.</div></div>
+
+      <!-- MUSIC -->
+      <div class="acard p" data-cat="music"><div class="emo">🎸</div><h3>Learning an Instrument</h3><span class="tag ts">SOLO</span><p>Guitar, piano, ukulele, drums, flute, even a harmonica. Starting from zero is part of the journey. Progress is its own reward and every clumsy chord is a win.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>One of the most complete brain workouts known. Builds memory, timing, coordination, patience, and emotional expression simultaneously.</div></div>
+
+      <div class="acard t" data-cat="music"><div class="emo">🎤</div><h3>Singing and Joining a Choir</h3><span class="tag tb">SOLO OR GROUP</span><p>Sing alone in your room or join a choir and experience music as a shared, physical act. You do not need a perfect voice — you need only a willingness to open up and make sound with others. Choirs are having a remarkable renaissance among young people globally.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Singing releases oxytocin, endorphins, and reduces cortisol almost immediately. Group singing synchronises breathing and heartbeats among participants, creating a powerful sense of belonging. Regular choir membership is linked to reduced depression and loneliness.</div></div>
+
+      <div class="acard o" data-cat="music"><div class="emo">🎵</div><h3>Listening to Vinyl Records</h3><span class="tag ts">SOLO</span><p>Put on a record, sit down, and actually listen — no skipping, no shuffle, no algorithm. Vinyl demands your full attention and gives warmth that streaming never will.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Encourages deep, active listening. Creates ritual around music. The physical act of handling records builds mindful, intentional habits.</div></div>
+
+      <!-- PHYSICAL MEDIA -->
+      <div class="acard k" data-cat="media"><div class="emo">📚</div><h3>Reading Physical Books</h3><span class="tag ts">SOLO</span><p>Not a screen, not an audiobook — a real book with real pages. Research shows physical reading improves focus and comprehension in ways screens simply do not.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Deeper comprehension than screen reading. Builds sustained attention. Develops empathy through long-form immersion in other lives and perspectives.</div></div>
+
+      <div class="acard y" data-cat="media"><div class="emo">📷</div><h3>Film Photography</h3><span class="tag ts">SOLO</span><p>Shoot on film — 35mm, disposable, or instant Polaroid. You only get 24 to 36 shots, so every frame is intentional. The wait for developed photos is half the magic.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Trains mindful observation and patience. Develops aesthetic judgment. The physical, irreversible nature of film forces presence and intention.</div></div>
+
+      <!-- MOVEMENT -->
+      <div class="acard p" data-cat="movement"><div class="emo">🚶</div><h3>Walking — Really Walking</h3><span class="tag ts">SOLO</span><p>Phone in pocket, eyes up. A 20-minute walk without earbuds is a radical act in 2026. Notice textures, sounds, weather, strangers. Let your mind wander freely.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Reduces rumination. Boosts creative thinking by up to 60% (Stanford). Regulates mood via serotonin and endorphins.</div></div>
+
+      <div class="acard t" data-cat="movement"><div class="emo">🏃</div><h3>Jogging</h3><span class="tag ts">SOLO</span><p>No headphones, no playlist, no running app. Just your body, your breath, and the road. Even 15 minutes of easy jogging changes your brain chemistry measurably.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Triggers a powerful release of endorphins and BDNF — a protein that literally grows new brain cells. Reduces anxiety, improves mood, and sharpens focus for hours afterwards.</div></div>
+
+      <div class="acard o" data-cat="movement"><div class="emo">💪</div><h3>Calisthenics</h3><span class="tag ts">SOLO</span><p>Push-ups, pull-ups, squats, planks — bodyweight training you can do anywhere. No gym membership, no equipment, no excuse. Just you and gravity.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Builds physical confidence and discipline. Regular bodyweight exercise reduces depression and anxiety as effectively as medication in several studies. A strong body builds a strong mind.</div></div>
+
+      <div class="acard k" data-cat="movement"><div class="emo">🚴</div><h3>Cycling</h3><span class="tag ts">SOLO</span><p>Get on a bike and go somewhere. Explore your neighbourhood, find a trail, or just ride without a destination. Cycling combines physical effort with freedom of movement in a uniquely satisfying way.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Aerobic exercise boosts hippocampal volume — the brain region responsible for memory and learning. Cycling outdoors adds the restorative benefits of natural environments to an already powerful physical workout.</div></div>
+
+      <div class="acard y" data-cat="movement"><div class="emo">🛹</div><h3>Skateboarding</h3><span class="tag ts">SOLO</span><p>Learning to skate is one of the most demanding and rewarding physical challenges you can take on. Every new trick requires patience, courage, and a willingness to fail — and try again.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Builds extraordinary body awareness, balance, and spatial intelligence. The culture of skateboarding encourages persistence and peer learning. Research links action sports to reduced fear of failure and stronger resilience.</div></div>
+
+      <div class="acard p" data-cat="movement"><div class="emo">🧘</div><h3>Outdoor Yoga</h3><span class="tag ts">SOLO</span><p>Practise yoga outside — in a park, a garden, or on a beach. The combination of movement, breath, and natural surroundings creates a restorative experience that indoor classes rarely match.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Combines the benefits of mindful movement with those of natural environments. Reduces cortisol and improves body image. Builds flexibility, balance, and a felt sense of being at home in your body.</div></div>
+
+      <!-- WRITING -->
+      <div class="acard t" data-cat="writing"><div class="emo">✒️</div><h3>Writing Poetry by Hand</h3><span class="tag ts">SOLO</span><p>Pick up a pen and write how you actually feel — in metaphors, fragments, rhythms. Poetry written by hand feels completely different from typing. It is slower, more physical, and more honest.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Combines emotional processing with linguistic creativity. Writing poetry by hand activates regions linked to both felt emotion and language production. A powerful tool for self-understanding and stress relief.</div></div>
+
+      <div class="acard o" data-cat="writing"><div class="emo">✉️</div><h3>Pen Pals and Letter Writing</h3><span class="tag ts">SOLO</span><p>Write a real letter to someone — a friend in another city, a relative, or a pen pal you find through an exchange programme. The slowness of letters changes how you think and what you say.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Builds thoughtful, long-form communication skills. Writing to a real person for a real response activates deeper social cognition than any digital message. Receiving a letter in return produces genuine joy.</div></div>
+
+      <div class="acard k" data-cat="writing"><div class="emo">🗣️</div><h3>Learning a Language Through Handwriting</h3><span class="tag ts">SOLO</span><p>Study a new language by writing it — practice vocabulary in a notebook, copy sentences by hand, write diary entries in your target language. No app, no streaks, no gamification. Just you and the page.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Handwriting new vocabulary dramatically improves retention compared to typing. Learning a language rewires the brain and builds cognitive flexibility, empathy, and new ways of thinking.</div></div>
+
+    </div>
+  </div>
+</div>
+
+<!-- GROUP ACTIVITIES -->
+<div id="pg-group" class="page">
+  <div class="sec">
+    <div class="sec-title">Group and <span class="ao">Club</span> Activities</div>
+    <p class="sec-sub">Better together. These activities build friendships that feel real because they are.</p>
+    <div class="fbar">
+      <button class="fbtn active" onclick="filt(this,'all','ggrid')">All</button>
+      <button class="fbtn" onclick="filt(this,'games','ggrid')">Games and Strategy</button>
+      <button class="fbtn" onclick="filt(this,'arts','ggrid')">Arts and Crafts</button>
+      <button class="fbtn" onclick="filt(this,'discuss','ggrid')">Discussion and Ideas</button>
+      <button class="fbtn" onclick="filt(this,'music','ggrid')">Music and Performance</button>
+      <button class="fbtn" onclick="filt(this,'movement','ggrid')">Movement and Sport</button>
+      <button class="fbtn" onclick="filt(this,'nature','ggrid')">Nature and Outdoors</button>
+    </div>
+    <div class="grid3" id="ggrid">
+
+      <div class="acard p" data-cat="games"><div class="emo">♟️</div><h3>Chess Club</h3><span class="tag tg">GROUP</span><p>The ultimate battle of minds. Chess clubs are one of the fastest-growing school activities globally and it has never been cooler to play.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Builds strategic thinking, patience, and working memory. Teaches graceful losing and decisive winning. Proven to raise academic performance.</div></div>
+
+      <div class="acard t" data-cat="games"><div class="emo">🎲</div><h3>Board Game Nights</h3><span class="tag tg">GROUP</span><p>From Settlers of Catan to Codenames to Dungeons and Dragons, modern board games are sophisticated, social, and wildly fun. No wifi needed.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Develops critical thinking, negotiation, and sportsmanship. Laughter and face-to-face connection release oxytocin — the bonding hormone.</div></div>
+
+      <div class="acard o" data-cat="games"><div class="emo">🐉</div><h3>Tabletop Roleplaying (D&amp;D)</h3><span class="tag tg">GROUP</span><p>Dungeons and Dragons and similar games are collaborative storytelling at their finest. One person narrates, the rest play characters in a shared world built entirely from imagination, dice, and trust.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Builds creative thinking, empathy, and collaborative problem-solving. Players must inhabit another perspective entirely. Research links tabletop RPGs to improved social skills and reduced social anxiety.</div></div>
+
+      <div class="acard k" data-cat="games"><div class="emo">🀄</div><h3>Mahjong Club</h3><span class="tag tg">GROUP</span><p>The classic East Asian tile game that requires strategy, memory, and reading your opponents — while also being a deeply social and often hilarious experience.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Builds working memory and pattern recognition. Teaches strategic planning and risk assessment. Social play reduces cognitive decline and loneliness simultaneously.</div></div>
+
+      <div class="acard y" data-cat="games"><div class="emo">🗝️</div><h3>Escape Room Design Club</h3><span class="tag tg">GROUP</span><p>Instead of paying to play an escape room — design and build one for others. Create puzzles, hide clues, write a story, and watch your friends try to solve what you built.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Demands creative thinking, logical puzzle design, and collaborative planning. Building something for others to experience develops perspective-taking, communication, and real-world problem-solving.</div></div>
+
+      <div class="acard p" data-cat="discuss"><div class="emo">💬</div><h3>Discussion Club</h3><span class="tag tg">GROUP</span><p>No phones. A topic. Real opinions. Discussion clubs teach you to hold a view, defend it, listen to others, and change your mind — something social media cannot do.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Builds rhetoric, critical thinking, and emotional intelligence. Helps form identity. Practising respectful disagreement is a genuine life skill.</div></div>
+
+      <div class="acard t" data-cat="discuss"><div class="emo">⚖️</div><h3>Debate Club</h3><span class="tag tg">GROUP</span><p>Formal debate — arguing a position you may not even believe — is one of the most powerful intellectual exercises available to a high school student. It teaches you to think from every angle.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Builds rapid-response reasoning, research skills, and verbal confidence. Learning to argue both sides of an issue develops genuine intellectual flexibility and reduces black-and-white thinking.</div></div>
+
+      <div class="acard o" data-cat="discuss"><div class="emo">📚</div><h3>Book Club</h3><span class="tag tg">GROUP</span><p>Pick a book, read it, talk about it. The conversations that come out of a good book club are the kind you remember for years.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Deep reading builds empathy. Discussion develops verbal reasoning and confidence. Shared stories build group identity and belonging.</div></div>
+
+      <div class="acard k" data-cat="discuss"><div class="emo">🌍</div><h3>Language Exchange Club</h3><span class="tag tg">GROUP</span><p>Pair with someone who speaks a language you want to learn. Conversation only — no apps, no textbooks. You teach them your language, they teach you theirs. Real communication from day one.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Speaking a language activates it in a way reading never does. Real conversational exchange builds cultural empathy and cognitive flexibility. Mistakes become learning, not embarrassment.</div></div>
+
+      <div class="acard y" data-cat="arts"><div class="emo">🧵</div><h3>Sewing Club</h3><span class="tag tg">GROUP</span><p>Learn to sew, upcycle old clothes, make costumes, repair things. Sustainable, creative, and a genuine life skill that most adults wish they had.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Teaches spatial reasoning and planning. Builds practical competence. Creates shared pride in finished pieces and reduces fast-fashion habits.</div></div>
+
+      <div class="acard p" data-cat="arts"><div class="emo">🪢</div><h3>Knitting and Craft Circle</h3><span class="tag tb">SOLO OR GROUP</span><p>Knitting is even better with friends. Bring your project, share techniques, talk while your hands stay busy. Ancient, social, and genuinely cool again.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Combines the calming effect of repetitive craft with the social benefits of connection. Multi-tasking conversation builds social fluency naturally.</div></div>
+
+      <div class="acard t" data-cat="arts"><div class="emo">🎋</div><h3>Origami and Paper Arts</h3><span class="tag tb">SOLO OR GROUP</span><p>Rooted in Japanese tradition, origami is meditative, mathematical, and visually stunning. Fold cranes, animals, geometric forms, or invent your own.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Develops spatial reasoning and geometric thinking. Builds patience and precision. Supports learning in maths and science.</div></div>
+
+      <div class="acard o" data-cat="arts"><div class="emo">📸</div><h3>Film Photography Walks</h3><span class="tag tg">GROUP</span><p>Go on a group walk with film cameras — each person shoots a roll, then you develop and share. The limitation of film forces everyone to slow down and really look at what surrounds them.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Trains collective observation and aesthetic awareness. Sharing physical prints creates a tangible shared memory. The social ritual of developing and viewing results together builds genuine connection.</div></div>
+
+      <div class="acard k" data-cat="music"><div class="emo">🎵</div><h3>Band or Jam Sessions</h3><span class="tag tg">GROUP</span><p>Learning your instrument solo is great — playing it with others is electric. Even messy, early jams create memories and musical friendships that last years.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Synchronising with others rewires social brain circuits. Builds listening, timing, and emotional co-regulation. Music-making bonds groups fast.</div></div>
+
+      <div class="acard y" data-cat="music"><div class="emo">🎭</div><h3>Improv and Theatre</h3><span class="tag tg">GROUP</span><p>Improv comedy or drama — both teach you to be present, to listen, and to take risks. There is no better cure for self-consciousness than stepping on a stage.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Obliterates social anxiety. Builds rapid-response thinking. Teaches active listening and body language awareness in real time.</div></div>
+
+      <div class="acard p" data-cat="music"><div class="emo">💃</div><h3>Folk Dance and Traditional Dance</h3><span class="tag tg">GROUP</span><p>Norwegian folk dance, West African dance, salsa, Irish step — every culture has a living dance tradition. Learning one connects you to history, community, and your own body simultaneously.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Combines physical coordination, musical timing, and social synchrony. Dance is one of the few activities that activates motor, auditory, social, and emotional brain networks all at once.</div></div>
+
+      <div class="acard t" data-cat="movement"><div class="emo">🥋</div><h3>Martial Arts: Kendo, Judo, Aikido</h3><span class="tag tg">GROUP</span><p>Japanese martial arts combine physical training with deep philosophy and mutual respect. Discipline, movement, and a real community all in one.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Builds discipline, body awareness, and confidence. The philosophical dimension develops character. Physical training measurably improves cognitive performance.</div></div>
+
+      <div class="acard o" data-cat="movement"><div class="emo">🤺</div><h3>Fencing Club</h3><span class="tag tg">GROUP</span><p>One of the oldest sports in the world and one of the most cognitively demanding. Fencing combines physical reflexes with constant strategic decision-making at high speed.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Called physical chess for good reason — every bout requires reading your opponent, adapting strategy, and acting in fractions of a second. Builds explosive reflexes, spatial awareness, and tactical thinking.</div></div>
+
+      <div class="acard k" data-cat="nature"><div class="emo">🌱</div><h3>Community Garden</h3><span class="tag tg">GROUP</span><p>Grow something together. School gardens, allotment plots, or even a few pots on a windowsill shared between friends. Watching seeds become food is genuinely satisfying.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Contact with soil boosts serotonin naturally. Shared responsibility builds teamwork. Growing food creates a tangible connection to time, patience, and the physical world.</div></div>
+
+      <div class="acard y" data-cat="nature"><div class="emo">🔥</div><h3>Outdoor Cooking and Campfire Club</h3><span class="tag tg">GROUP</span><p>Build a fire, cook something real, eat it outside with friends. There is a reason humans have gathered around fires for hundreds of thousands of years. It works.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>Cooperative food preparation activates bonding behaviours and shared attention. Eating together releases oxytocin. Mastering fire and outdoor cooking builds genuine practical confidence and self-reliance.</div></div>
+
+      <div class="acard p" data-cat="nature"><div class="emo">🤝</div><h3>Volunteer Work</h3><span class="tag tg">GROUP</span><p>Give your time to something real — a community project, an environmental cause, a care home, a food bank. Volunteering takes you out of your own world and puts you directly in someone else's.</p><div class="bx"><strong>✦ BRAIN BENEFITS</strong>One of the most reliably mood-boosting activities known. Helping others activates the brain's reward circuits more powerfully than helping yourself. Linked to reduced depression, increased purpose, and longer lifespan.</div></div>
+
+    </div>
+  </div>
+</div>
+
+<!-- 2026 TREND -->
+<div id="pg-trend" class="page">
+  <div class="trend-hero">
+    <h2>The <span class="at">Analog Revival</span> Is Here</h2>
+    <p>In 2026, turning away from screens is not just a personal choice — it is a cultural movement. From Tokyo to Oslo, young people are rediscovering something screens took away: the joy of doing things slowly, with your hands, in the real world.</p>
+  </div>
+  <div class="tstats">
+    <div class="tsc"><div class="big">📈</div><p>Vinyl record sales surpassed streaming revenue for the first time in 2024</p></div>
+    <div class="tsc"><div class="big">✏️</div><p>Sales of physical journals and notebooks have grown 35% since 2022</p></div>
+    <div class="tsc"><div class="big">🧶</div><p>Knitting and crochet tutorials on YouTube increased 200% among under-25s</p></div>
+    <div class="tsc"><div class="big">♟️</div><p>Chess club registrations in European schools doubled between 2023 and 2025</p></div>
+    <div class="tsc"><div class="big">📚</div><p>Independent bookshops are opening at their fastest rate in 20 years</p></div>
+    <div class="tsc"><div class="big">🎨</div><p>Art supply sales among 16 to 24 year olds are at a record high globally</p></div>
+  </div>
+  <div class="qblock">
+    <blockquote>"The analog revival is not nostalgia. It is a generation that grew up digital, consciously choosing depth over distraction — and realising that the most satisfying experiences leave no notification."</blockquote>
+    <cite>WGSN Future Consumer Trend Report, 2026</cite>
+  </div>
+  <div class="sec" style="padding-top:0">
+    <div class="grid2" style="margin-bottom:44px;">
+      <div class="wcard"><div class="ico">🇯🇵</div><h3>Japan Leads the Way</h3><p>Shinrin-yoku (forest bathing), Shodo (calligraphy), Chado (tea ceremony), and Kintsugi (repairing broken things with gold) — Japanese culture has always understood that slowness is strength.</p></div>
+      <div class="wcard"><div class="ico">📵</div><h3>The Dumb Phone Movement</h3><p>Sales of basic phones without social media are soaring among teenagers globally. Young people are not anti-technology — they are pro-intention. They want to choose when and how to connect.</p></div>
+      <div class="wcard"><div class="ico">🏫</div><h3>Schools Are Responding</h3><p>From France's national phone ban to schools in Oslo introducing craft and discussion clubs, educators worldwide are recognising that analog skills are not old-fashioned. They are future-proof.</p></div>
+    </div>
+    <div class="refs">
+      <h3>📖 References and Further Reading</h3>
+      <div class="rlist">
+        <div class="ritem"><span class="rtag ra">ARTICLE</span><br>Bero, T. (2026, February 17). Analog is back, and my millennial heart couldn't be happier. <em>The Guardian.</em><br><a href="https://www.theguardian.com/commentisfree/2026/feb/17/analog-is-back-and-my-millennial-heart-couldnt-be-happier" target="_blank">theguardian.com →</a></div>
+        <div class="ritem"><span class="rtag ra">ARTICLE</span><br>Cosmopolitan. (n.d.). The ultimate guide to analog tech: Why we're ditching digital.<br><a href="https://www.cosmopolitan.com/lifestyle/a69112392/analog-tech-guide/" target="_blank">cosmopolitan.com →</a></div>
+        <div class="ritem"><span class="rtag ra">ARTICLE</span><br>Goldman, D. (2026, January 18). Crafting soars as 'analog wellness' offers a respite from AI burnout. <em>CNN Business.</em><br><a href="https://edition.cnn.com/2026/01/18/business/crafting-soars-ai-analog-wellness" target="_blank">edition.cnn.com →</a></div>
+        <div class="ritem"><span class="rtag ra">ARTICLE</span><br>Russell, E. (2026, January 21). My analogue month: Would ditching my smartphone make me healthier, happier or more stressed? <em>The Guardian.</em><br><a href="https://www.theguardian.com/technology/2026/jan/21/my-analogue-month-would-ditching-my-smartphone-make-me-healthier-happier-or-more-stressed" target="_blank">theguardian.com →</a></div>
+        <div class="ritem"><span class="rtag rv">VIDEO</span><br>Henrydidit. (2025, April 14). Swapping smart devices for analog changed my life [Video]. <em>YouTube.</em><br><a href="https://www.youtube.com/watch?v=uNFDgKFY6Vk" target="_blank">youtube.com →</a></div>
+        <div class="ritem"><span class="rtag rv">VIDEO</span><br>Possemato, F. (2025, May 7). How to live an analog life in a digital world [Video]. <em>YouTube.</em><br><a href="https://www.youtube.com/watch?v=WEMffdUgWCk" target="_blank">youtube.com →</a></div>
+        <div class="ritem"><span class="rtag rv">VIDEO</span><br>Shelbizleee. (2026, February 11). The "analog movement" is taking over in 2026... is it just another form of consumerism? [Video]. <em>YouTube.</em><br><a href="https://www.youtube.com/watch?v=kRwMaz_0se8" target="_blank">youtube.com →</a></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QUIZ -->
+<div id="pg-quiz" class="page">
+  <div class="quiz-wrap">
+    <div class="quiz-intro">
+      <div class="badge" style="margin-bottom:14px;">🎯 FIND YOUR ACTIVITY</div>
+      <h2>Which Analog Activity Is Right for You?</h2>
+      <p>Answer 7 quick questions about your personality and preferences. We will match you with your top three analog activities to try this week.</p>
+    </div>
+    <div id="quiz-body">
+      <div class="q-progress" id="q-progress"></div>
+      <div id="q-steps"></div>
+      <div class="q-nav">
+        <button class="q-btn sec" id="q-back" onclick="qNav(-1)" disabled>← Back</button>
+        <button class="q-btn" id="q-next" onclick="qNav(1)" disabled>Next →</button>
+      </div>
+    </div>
+    <div class="results-wrap" id="results">
+      <div style="font-size:3rem;margin-bottom:12px;">🎉</div>
+      <h2>Your Top 3 Analog Activities</h2>
+      <p class="sub">Based on your answers, here are the activities most likely to become your new favourite things.</p>
+      <div class="result-cards" id="result-cards"></div>
+      <button class="restart-btn" onclick="restartQuiz()">Take the quiz again ↺</button>
+    </div>
+  </div>
+</div>
+
+<footer>Barbara Anna Zielonka / Nannestad High School</footer>
+
+<script>
+var pages=['home','why','solo','group','trend','quiz'];
+function go(id){
+  for(var i=0;i<pages.length;i++){
+    var pg=document.getElementById('pg-'+pages[i]);
+    var nb=document.getElementById('nb-'+pages[i]);
+    if(pages[i]===id){pg.style.display='block';if(nb)nb.classList.add('active');}
+    else{pg.style.display='none';if(nb)nb.classList.remove('active');}
+  }
+  document.body.scrollTop=0;document.documentElement.scrollTop=0;
+}
+function toggleMode(){
+  document.body.classList.toggle('light');
+  document.getElementById('modeBtn').textContent=document.body.classList.contains('light')?'🌙 Dark':'☀️ Light';
+}
+function filt(btn,cat,gridId){
+  var cards=document.getElementById(gridId).getElementsByClassName('acard');
+  for(var i=0;i<cards.length;i++){
+    cards[i].style.display=(cat==='all'||cards[i].getAttribute('data-cat')===cat)?'':'none';
+  }
+  var btns=btn.parentElement.getElementsByClassName('fbtn');
+  for(var j=0;j<btns.length;j++)btns[j].classList.remove('active');
+  btn.classList.add('active');
+}
+
+var questions=[
+  {q:"How do you prefer to spend a free afternoon?",opts:["Outside in nature","Creating something with my hands","Moving my body","Reading or writing","Hanging out with friends"]},
+  {q:"Which word describes you best?",opts:["Curious and observant","Creative and expressive","Active and energetic","Calm and reflective","Social and talkative"]},
+  {q:"What kind of result do you enjoy most?",opts:["Something beautiful I made","A physical challenge I completed","A new skill I learned","A relaxed and clear mind","A shared experience with others"]},
+  {q:"How do you feel about being alone?",opts:["I love solo time — it recharges me","I like some alone time but prefer company","I strongly prefer being with people","It depends on my mood"]},
+  {q:"Which environment feels most comfortable?",opts:["Outside in forests, parks, or water","A cosy space with materials and tools","A gym, track, or open space to move","A quiet corner with a book or journal","A lively space with other people"]},
+  {q:"What do you most want from an analog activity?",opts:["Peace and stress relief","A creative challenge","Physical energy and fitness","Learning and mental stimulation","Connection with other people"]},
+  {q:"How patient are you with slow, detailed work?",opts:["Very patient — I enjoy the process","Quite patient if the result is worth it","I prefer fast rewards","I like a mix of both"]}
+];
+
+var activityMap=[
+  {name:"Forest Bathing and Wild Swimming",emoji:"🌲🏊",desc:"You are drawn to nature and movement. Spending time outdoors — whether in a forest or a lake — will restore your nervous system and give you genuine calm and energy."},
+  {name:"Painting and Drawing",emoji:"🎨",desc:"Your creative and expressive side needs an outlet. Painting or drawing with any medium is your gateway to the Green Light state Dr. Martha Beck describes — pure, pressure-free play."},
+  {name:"Learning an Instrument",emoji:"🎸",desc:"You are motivated by mastery and enjoy the challenge of building a real skill over time. Learning an instrument gives your brain one of its most complete workouts."},
+  {name:"Journalling and Poetry Writing",emoji:"📓✒️",desc:"You think deeply and value time for reflection. Journalling and writing poetry give your inner world a place to breathe and help you process emotions with honesty and creativity."},
+  {name:"Chess or Debate Club",emoji:"♟️⚖️",desc:"You love mental challenge and enjoy competing and thinking strategically. Chess or debate club give your brain serious stimulation in a screen-free, socially rich setting."},
+  {name:"Knitting, Embroidery or Macramé",emoji:"🧶🪡",desc:"You are patient, detail-oriented, and appreciate beauty in small things. Textile crafts combine mindfulness with a visible, satisfying result you can wear or give away."},
+  {name:"Jogging, Cycling or Calisthenics",emoji:"🏃🚴",desc:"You have physical energy and want to channel it into something real. Running, cycling, or bodyweight training builds resilience, sharpens focus, and boosts your mood fast."},
+  {name:"Book Club or Discussion Club",emoji:"📚💬",desc:"You are intellectually curious and love exchanging ideas with others. A book or discussion club gives you the social depth and mental stimulation that scrolling never provides."},
+  {name:"Pottery and Sculpting",emoji:"🏺",desc:"You are tactile and three-dimensionally minded. Working with clay or plasticine is deeply grounding and activates spatial thinking in ways no flat screen ever can."},
+  {name:"Bird Watching or Stargazing",emoji:"🦅🔭",desc:"You notice things others miss. Nature observation activities suit your patient, curious, and attentive personality — and research strongly links them to reduced anxiety and increased wellbeing."}
+];
+
+var answers=[];
+var qIndex=0;
+
+function buildQuiz(){
+  var prog=document.getElementById('q-progress');
+  var steps=document.getElementById('q-steps');
+  prog.innerHTML='';steps.innerHTML='';answers=[];qIndex=0;
+  for(var i=0;i<questions.length;i++){
+    var dot=document.createElement('div');dot.className='q-dot';dot.id='dot-'+i;prog.appendChild(dot);
+    var step=document.createElement('div');step.className='q-step'+(i===0?' active':'');step.id='step-'+i;
+    var card=document.createElement('div');card.className='q-card';
+    var h=document.createElement('h3');h.textContent=(i+1)+'. '+questions[i].q;card.appendChild(h);
+    var opts=document.createElement('div');opts.className='q-options';
+    for(var j=0;j<questions[i].opts.length;j++){
+      (function(qi,oi){
+        var b=document.createElement('button');b.className='q-opt';b.textContent=questions[qi].opts[oi];
+        b.onclick=function(){
+          var prev=document.querySelectorAll('#step-'+qi+' .q-opt.selected');
+          for(var k=0;k<prev.length;k++)prev[k].classList.remove('selected');
+          b.classList.add('selected');answers[qi]=oi;
+          document.getElementById('q-next').disabled=false;
+        };opts.appendChild(b);
+      })(i,j);
+    }
+    card.appendChild(opts);step.appendChild(card);steps.appendChild(step);
+  }
+  document.getElementById('q-back').disabled=true;
+  document.getElementById('q-next').disabled=true;
+  document.getElementById('q-next').textContent='Next →';
+  document.getElementById('q-next').onclick=function(){qNav(1);};
+  document.getElementById('quiz-body').style.display='block';
+  document.getElementById('results').style.display='none';
+}
+
+function qNav(dir){
+  var newIndex=qIndex+dir;
+  if(newIndex<0||newIndex>=questions.length)return;
+  document.getElementById('step-'+qIndex).classList.remove('active');
+  document.getElementById('dot-'+qIndex).classList.add('done');
+  qIndex=newIndex;
+  document.getElementById('step-'+qIndex).classList.add('active');
+  document.getElementById('q-back').disabled=(qIndex===0);
+  document.getElementById('q-next').disabled=(answers[qIndex]===undefined);
+  if(qIndex===questions.length-1){
+    document.getElementById('q-next').textContent='See My Results 🎯';
+    document.getElementById('q-next').onclick=showResults;
+  } else {
+    document.getElementById('q-next').textContent='Next →';
+    document.getElementById('q-next').onclick=function(){qNav(1);};
+  }
+}
+
+function showResults(){
+  document.getElementById('dot-'+qIndex).classList.add('done');
+  var order=[0,1,2,3,4,5,6,7,8,9];
+  var a0=answers[0]||0,a1=answers[1]||0,a4=answers[4]||0,a5=answers[5]||0;
+  if(a0===0||a4===0){order=[0,9,6,1,3,2,4,5,7,8];}
+  else if(a0===1||a1===1){order=[1,8,5,3,0,6,4,7,2,9];}
+  else if(a0===2||a5===2){order=[6,2,0,1,3,7,4,5,8,9];}
+  else if(a0===3||a1===3){order=[3,5,1,9,0,2,4,7,6,8];}
+  else if(a0===4||a1===4){order=[7,4,2,1,0,6,3,5,8,9];}
+  var rc=document.getElementById('result-cards');rc.innerHTML='';
+  var labels=['🥇 Best Match','🥈 Strong Match','🥉 Great Option'];
+  for(var i=0;i<3;i++){
+    var a=activityMap[order[i]];
+    var card=document.createElement('div');card.className='rc';
+    card.innerHTML='<div class="rank">'+labels[i]+'</div><h3>'+a.emoji+' '+a.name+'</h3><p>'+a.desc+'</p>';
+    rc.appendChild(card);
+  }
+  document.getElementById('quiz-body').style.display='none';
+  document.getElementById('results').style.display='block';
+}
+
+function restartQuiz(){buildQuiz();}
+buildQuiz();
+</script>
+</body>
+</html>
